@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useSession } from "next-auth/react";
+import { useUser } from "@/providers/SupabaseProvider";
 import {
   listExpenses,
   getExpenseStats,
@@ -14,46 +14,40 @@ import {
 } from "./api";
 import type { CreateExpenseInput } from "./types";
 
-function useToken() {
-  const { data: session } = useSession();
-  return (session?.accessToken as string) ?? "";
-}
-
 export function useExpenses(month: number, year: number, categoryId?: string) {
-  const token = useToken();
+  const user = useUser();
   return useQuery({
     queryKey: ["expenses", month, year, categoryId],
-    queryFn: () => listExpenses(token, { month, year, ...(categoryId ? { categoryId } : {}) }),
-    enabled: !!token,
+    queryFn: () => listExpenses({ month, year, ...(categoryId ? { categoryId } : {}) }),
+    enabled: !!user,
     staleTime: 30_000,
   });
 }
 
 export function useExpenseStats(month: number, year: number) {
-  const token = useToken();
+  const user = useUser();
   return useQuery({
     queryKey: ["expense-stats", month, year],
-    queryFn: () => getExpenseStats(token, month, year),
-    enabled: !!token,
+    queryFn: () => getExpenseStats(month, year),
+    enabled: !!user,
     staleTime: 30_000,
   });
 }
 
 export function useCategories() {
-  const token = useToken();
+  const user = useUser();
   return useQuery({
     queryKey: ["expense-categories"],
-    queryFn: () => listCategories(token),
-    enabled: !!token,
+    queryFn: () => listCategories(),
+    enabled: !!user,
     staleTime: 5 * 60_000,
   });
 }
 
 export function useCreateExpense(month: number, year: number) {
   const qc = useQueryClient();
-  const token = useToken();
   return useMutation({
-    mutationFn: (body: CreateExpenseInput) => createExpense(body, token),
+    mutationFn: (body: CreateExpenseInput) => createExpense(body),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["expenses", month, year] });
       qc.invalidateQueries({ queryKey: ["expense-stats", month, year] });
@@ -63,10 +57,9 @@ export function useCreateExpense(month: number, year: number) {
 
 export function useUpdateExpense(month: number, year: number) {
   const qc = useQueryClient();
-  const token = useToken();
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<CreateExpenseInput> }) =>
-      updateExpense(id, data, token),
+      updateExpense(id, data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["expenses", month, year] });
       qc.invalidateQueries({ queryKey: ["expense-stats", month, year] });
@@ -76,9 +69,8 @@ export function useUpdateExpense(month: number, year: number) {
 
 export function useDeleteExpense(month: number, year: number) {
   const qc = useQueryClient();
-  const token = useToken();
   return useMutation({
-    mutationFn: (id: string) => deleteExpense(id, token),
+    mutationFn: (id: string) => deleteExpense(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["expenses", month, year] });
       qc.invalidateQueries({ queryKey: ["expense-stats", month, year] });
@@ -88,19 +80,17 @@ export function useDeleteExpense(month: number, year: number) {
 
 export function useCreateCategory() {
   const qc = useQueryClient();
-  const token = useToken();
   return useMutation({
     mutationFn: (body: { name: string; icon: string; color: string }) =>
-      createCategory(body, token),
+      createCategory(body),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["expense-categories"] }),
   });
 }
 
 export function useDeleteCategory() {
   const qc = useQueryClient();
-  const token = useToken();
   return useMutation({
-    mutationFn: (id: string) => deleteCategory(id, token),
+    mutationFn: (id: string) => deleteCategory(id),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["expense-categories"] }),
   });
 }

@@ -1,5 +1,10 @@
-import Dashboard from "@/features/dashboard/components/Dashboard";
+import { redirect } from "next/navigation";
 
-export default function DashboardPage() {
-  return <Dashboard />;
+export default async function DashboardPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  redirect(`/${locale}/dashboard/tracker`);
 }

@@ -109,7 +109,9 @@
       "errorInvalidOtp": "Invalid or expired OTP.",
       "errorEmailTaken": "That email is already registered.",
       "errorPhoneTaken": "That phone number is already registered.",
-      "errorPassword": "Password must be at least 8 characters."
+      "errorPassword": "Password must be at least 8 characters.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
     }
   },
   "dashboard": {

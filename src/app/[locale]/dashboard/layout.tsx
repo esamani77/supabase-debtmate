@@ -1,5 +1,5 @@
-import { auth } from "@auth";
 import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
 import Shell from "@/features/dashboard/components/Shell";
 
 export default async function DashboardLayout({
@@ -10,9 +10,12 @@ export default async function DashboardLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const session = await auth();
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
-  if (!session) {
+  if (!user) {
     redirect(`/${locale}/auth/login`);
   }
 

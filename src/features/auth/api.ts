@@ -1,37 +1,66 @@
-import api, { apiWithAuth } from "@/lib/api";
+import { createClient } from "@/lib/supabase/client";
 
-export interface AuthResponse {
-  accessToken: string;
-  refreshToken: string;
-  expiresIn: number;
-  user: { id: string; name: string; email?: string; phone?: string };
+export async function signInWithPassword(
+  method: "email" | "phone",
+  target: string,
+  password: string
+) {
+  const supabase = createClient();
+  const credentials =
+    method === "email"
+      ? { email: target, password }
+      : { phone: target, password };
+  const { data, error } = await supabase.auth.signInWithPassword(credentials);
+  if (error) throw error;
+  return data;
 }
 
 export async function sendOtp(target: string, type: "email" | "phone") {
-  const res = await api.post("/api/auth/otp/send", { target, type });
-  return res.data;
+  const supabase = createClient();
+  if (type === "email") {
+    // signUp sends a confirmation OTP email (requires "OTP instead of magic link" in Supabase Dashboard)
+    const { error } = await supabase.auth.signUp({
+      email: target,
+      password: "__placeholder__",
+    });
+    if (error) throw error;
+  } else {
+    const { error } = await supabase.auth.signInWithOtp({ phone: target });
+    if (error) throw error;
+  }
 }
 
-export async function register(payload: {
+export async function verifyOtpAndRegister(payload: {
   method: "email" | "phone";
   target: string;
   password: string;
   otp: string;
-}): Promise<AuthResponse> {
-  const res = await api.post("/api/auth/register", payload);
-  return res.data;
+}) {
+  const supabase = createClient();
+  if (payload.method === "email") {
+    const { error } = await supabase.auth.verifyOtp({
+      email: payload.target,
+      token: payload.otp,
+      type: "signup",
+    });
+    if (error) throw error;
+  } else {
+    const { error } = await supabase.auth.verifyOtp({
+      phone: payload.target,
+      token: payload.otp,
+      type: "sms",
+    });
+    if (error) throw error;
+  }
+  // After OTP verify the user is logged in; set the real password
+  const { error: updateErr } = await supabase.auth.updateUser({
+    password: payload.password,
+  });
+  if (updateErr) throw updateErr;
 }
 
-export async function logout(refreshToken: string) {
-  return api.post("/api/auth/logout", { refreshToken });
-}
-
-export async function connectTelegram(accessToken: string) {
-  const res = await apiWithAuth(accessToken).post("/api/auth/connect/telegram/init");
-  return res.data;
-}
-
-export async function telegramStatus(accessToken: string) {
-  const res = await apiWithAuth(accessToken).get("/api/auth/connect/telegram/status");
-  return res.data;
+export async function signOut() {
+  const supabase = createClient();
+  const { error } = await supabase.auth.signOut();
+  if (error) throw error;
 }

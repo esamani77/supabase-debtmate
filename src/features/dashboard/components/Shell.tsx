@@ -2,20 +2,18 @@
 
 import { useState, useEffect, ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { signOut, useSession } from "next-auth/react";
 import { useRouter, usePathname } from "next/navigation";
 import Logo from "@/components/ui/Logo";
 import Avatar from "@/components/ui/Avatar";
 import { Icons } from "@/components/ui/Icon";
 import NavItem from "./NavItem";
 import Topbar from "./Topbar";
+import { useSupabase, useUser } from "@/providers/SupabaseProvider";
 
 function getNav(t: ReturnType<typeof useTranslations>, locale: string) {
   return [
-    { key: "dashboard", href: `/${locale}/dashboard`,          label: t("overview"),  icon: "dashboard" as const },
-    { key: "contacts",  href: `/${locale}/dashboard/contacts`, label: t("contacts"),  icon: "users"     as const },
-    { key: "splits",    href: `/${locale}/dashboard/splits`,   label: t("splits"),    icon: "splits"    as const },
-    { key: "tracker",   href: `/${locale}/dashboard/tracker`,  label: t("tracker"),   icon: "receipt"   as const },
+    { key: "dashboard", href: `/${locale}/dashboard`,         label: t("overview"), icon: "dashboard" as const },
+    { key: "tracker",   href: `/${locale}/dashboard/tracker`, label: t("tracker"),  icon: "receipt"   as const },
   ];
 }
 
@@ -100,7 +98,8 @@ export default function Shell({
   children: ReactNode;
   locale: string;
 }) {
-  const { data: session } = useSession();
+  const { supabase } = useSupabase();
+  const user = useUser();
   const router = useRouter();
   const pathname = usePathname();
   const [drawer, setDrawer] = useState(false);
@@ -108,13 +107,13 @@ export default function Shell({
   useEffect(() => { setDrawer(false); }, [pathname]);
 
   async function handleLogout() {
-    await signOut({ redirect: false });
+    await supabase.auth.signOut();
     router.push(`/${locale}/auth/login`);
   }
 
   const admin = {
-    name: session?.user?.name ?? "Admin",
-    role: "ADMIN",
+    name: user?.user_metadata?.name ?? user?.email ?? "User",
+    role: "USER",
   };
 
   return (

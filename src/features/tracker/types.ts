@@ -1,6 +1,14 @@
-import type { Currency } from "@/features/splits/types";
-export type { Currency };
-export { CURRENCY_SYMBOLS, CURRENCIES } from "@/features/splits/types";
+export type Currency = "USD" | "EUR" | "GBP" | "IRT" | "TRY";
+
+export const CURRENCY_SYMBOLS: Record<Currency, string> = {
+  USD: "$",
+  EUR: "€",
+  GBP: "£",
+  IRT: "T",
+  TRY: "₺",
+};
+
+export const CURRENCIES: Currency[] = ["USD", "EUR", "GBP", "IRT", "TRY"];
 
 export interface ExpenseCategory {
   id: string;

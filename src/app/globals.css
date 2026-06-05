@@ -132,6 +132,13 @@ body {
   transition: background .4s ease, color .4s ease;
 }
 
+html[lang="fa"] body,
+html[lang="fa"] input,
+html[lang="fa"] button,
+html[lang="fa"] .dm-input {
+  font-family: var(--font-fa);
+}
+
 #__next, #root { height: 100%; }
 
 .mono    { font-family: var(--font-mono); font-feature-settings: "tnum" 1; }

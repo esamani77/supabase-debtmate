@@ -109,7 +109,9 @@
       "errorInvalidOtp": "کد نادرست یا منقضی شده.",
       "errorEmailTaken": "این ایمیل قبلاً ثبت شده.",
       "errorPhoneTaken": "این شماره تلفن قبلاً ثبت شده.",
-      "errorPassword": "رمز عبور باید حداقل ۸ کاراکتر باشد."
+      "errorPassword": "رمز عبور باید حداقل ۸ کاراکتر باشد.",
+      "showPassword": "نمایش رمز",
+      "hidePassword": "پنهان کردن رمز"
     }
   },
   "dashboard": {

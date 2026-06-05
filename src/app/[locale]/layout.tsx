@@ -8,7 +8,7 @@ import {
   Vazirmatn,
 } from "next/font/google";
 import { ThemeProvider } from "@/providers/ThemeProvider";
-import NextAuthProvider from "@/providers/NextAuthProvider";
+import { SupabaseProvider } from "@/providers/SupabaseProvider";
 import QueryProvider from "@/providers/QueryProvider";
 
 const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" });
@@ -36,11 +36,11 @@ export default async function LocaleLayout({
     >
       <body>
         <NextIntlClientProvider messages={messages} locale={locale}>
-          <NextAuthProvider>
+          <SupabaseProvider>
             <QueryProvider>
               <ThemeProvider>{children}</ThemeProvider>
             </QueryProvider>
-          </NextAuthProvider>
+          </SupabaseProvider>
         </NextIntlClientProvider>
       </body>
     </html>
